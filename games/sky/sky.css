@@ -1,0 +1,48 @@
+html,body.game{height:100%;margin:0}.game{background:#f5f6ef;color:#203d36}
+.flight-shell{height:100dvh;min-height:440px;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(175px,1fr) auto}
+.flight-head{min-height:52px;padding:6px clamp(13px,2.6vw,38px);display:flex;align-items:center;gap:clamp(12px,2.5vw,36px);border-bottom:1px solid #aeb7a5;background:#f8f9f2}
+.game-ident{display:flex;align-items:center;gap:12px}.game-ident .mark{height:32px;width:32px;border-radius:9px}
+.flight-head h1{font-size:clamp(18px,2vw,26px);letter-spacing:-.035em;line-height:1.12;margin:0}
+.flight-head h1,.flight-head>a{white-space:nowrap}
+.game-ident,.flight-head>a{flex-shrink:0}.flight-head p{flex:1 1 auto}
+.flight-head p{color:#455e51;font-size:.9rem;line-height:1.28}.flight-head>a{margin-left:auto;font-weight:650;color:#285447;padding:10px 0}
+.stage{position:relative;overflow:hidden;min-width:0;background:#a9cbd0}.stage canvas{display:block;width:100%;height:100%}
+#view-error{position:absolute;inset:auto 10px 10px;background:#fff6df;border:1px solid #a49777;padding:10px 14px}
+.flight-dock{border-top:1px solid #9ba899;padding:12px clamp(12px,2.6vw,38px);background:#f8f9f2}.game [hidden]{display:none!important}
+.flight-dock form,.preview{display:flex;align-items:center;justify-content:space-between;gap:12px 20px;flex-wrap:wrap}
+.launch-details{display:grid;line-height:1.42;max-width:38rem}.launch-details span,.preview p{font-size:.9rem;color:#405a50}.launch-details strong,.preview strong{font-size:1.05rem}
+.field,.consent{display:flex;gap:6px;align-items:center}.consent{font-size:.92rem}.consent input{height:22px;width:22px;accent-color:#216857;flex-shrink:0}
+.field{flex-direction:column;align-items:flex-start;font-size:.82rem;font-weight:650}.field select{min-height:44px;padding:5px 8px;border-radius:6px;border:1px solid #829388;background:white;color:#244438}
+.flight-dock button,.flight-dock a.primary{min-height:44px;border-radius:7px;font-weight:650;line-height:1.25}
+.flight-dock button:not(.primary){background:#fff;border:1px solid #829388;color:#284b41;padding:8px 13px}
+.flight-dock button.pain{background:#fff5ee;color:#843623;border-color:#b88270}.flight-dock button:disabled{opacity:.58}
+.hud-data,#live-actions{display:flex;gap:8px 16px;align-items:center;flex-wrap:wrap}.hud-data{font-variant-numeric:tabular-nums;color:#3f5b4c;font-size:.92rem}
+.hud-data strong{font-size:1.45rem;color:#163f35}.hud-data #origin{margin-left:auto}#live-actions{margin-top:6px;gap:6px 9px}
+#cue{font-weight:650;margin-right:auto}.game #press{touch-action:none;user-select:none}
+#manual-force{display:flex;align-items:center;gap:10px;margin-top:4px;font-size:.88rem}#manual-force input{min-height:36px;max-width:175px;accent-color:#246955}
+#notice:not(:empty){margin:8px 0 0;color:#604428}#summary h2{font-size:1.2rem}#summary p{margin:4px 0 7px}
+.flight-settings{display:flex;align-items:center;justify-content:space-between;gap:10px}.flight-dock #sound{border:0;background:transparent;text-decoration:underline;padding:6px 0;min-height:44px;font-size:.86rem}
+.preferences{display:flex;flex-shrink:0;align-items:center;gap:12px}.flight-dock #motion{font-size:.86rem;padding:5px 9px}.flight-dock #motion[aria-pressed=true]{color:#fff;background:#21564a}
+.flight-head p,.launch-details,.hud-data span{min-width:0;overflow-wrap:anywhere}.consent{min-height:44px;cursor:pointer}
+.game .brand,.game .flight-head>a{display:inline-flex;min-height:44px;min-width:44px;align-items:center}
+.flight-settings{flex-wrap:wrap}.flight-settings .preferences{margin-left:auto}.flight-settings #earned:empty,.flight-settings #notice:empty{display:none}
+@media(max-width:730px){.flight-head{gap:10px}.flight-head p{font-size:.78rem;max-width:45%}.game-ident{gap:7px}
+.flight-dock{padding:9px 12px}.flight-dock form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 10px}.launch-details,.consent{grid-column:1/-1}
+.launch-details span{font-size:.82rem}.field{display:block}.field span{display:block}.field select{width:100%}#start{align-self:end}.hud-data{gap:4px 10px;font-size:.82rem}
+.hud-data #origin{margin-left:0}#cue{flex-basis:100%}#live-actions button{padding-inline:10px}.preview{gap:7px}.game-ident .mark{width:27px;height:27px}}
+@media(max-height:550px) and (orientation:landscape){.flight-shell{min-height:355px}.flight-head{min-height:42px}.launch-details{max-width:34%}.flight-dock{padding-block:6px}}
+@media(min-width:740px) and (max-height:550px) and (orientation:landscape){
+  .flight-dock form{display:grid;grid-template-columns:minmax(175px,1.3fr) minmax(136px,.88fr) minmax(215px,1fr) auto;gap:10px}
+  .launch-details{max-width:none}.field select{width:100%;max-width:100%}.flight-settings{min-height:44px}
+}
+
+#replay-fields{min-width:0;max-width:100%}
+#course-readout:not([hidden]){display:inline-block;margin-top:.4rem;padding:.24rem .75rem;border-left:4px solid #2e6477;background:#e8f2f6;color:#244953;font-weight:650;font-variant-numeric:tabular-nums}
+#course-readout[data-outcome="hit"]{border-color:#b15638;background:#fae9de;color:#803b24}
+#course-readout[data-outcome="passed"]{border-color:#438563;background:#e1efe3;color:#245a3f}
+#recording{display:block;min-width:0;width:100%;max-width:min(30rem,100%);text-overflow:ellipsis}
+@media(max-width:700px){
+  #launch:has(#replay-fields:not([hidden])){grid-template-columns:minmax(0,1fr)}
+  #launch:has(#replay-fields:not([hidden])) > *{grid-column:1;min-width:0;max-width:100%}
+  #launch:has(#replay-fields:not([hidden])) #start{justify-self:start;white-space:nowrap}
+}

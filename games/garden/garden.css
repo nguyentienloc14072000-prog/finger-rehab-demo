@@ -1,0 +1,4 @@
+.game .garden-links{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.garden-links .primary{display:inline-flex;align-items:center}
+.game #preview p{max-width:65ch}
+@media(max-width:580px){.garden-links{width:100%}.flight-head p{font-size:.77rem}.game-ident{gap:5px}}

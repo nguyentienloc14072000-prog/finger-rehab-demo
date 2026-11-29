@@ -1,0 +1,4 @@
+.orchard-links{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.orchard-links a.primary{display:inline-flex;align-items:center}
+.game #preview p{max-width:64ch}
+@media(max-width:580px){.orchard-links{width:100%}.flight-head p{font-size:.77rem}.game-ident{gap:5px}}
