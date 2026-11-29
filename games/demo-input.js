@@ -49,7 +49,10 @@ export function usbGamePanel({makeCourse}={}) {
   window.addEventListener('keyup',e=>{if(e.code==='Space' && keyHeld){keyHeld=false;sample();}});
   window.addEventListener('blur',release);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
-  const timer=setInterval(sample,50);window.addEventListener('pagehide',()=>clearInterval(timer),{once:true});sample();
+  let timer=setInterval(sample,50);
+  window.addEventListener('pagehide',()=>{clearInterval(timer);timer=null;});
+  window.addEventListener('pageshow',()=>{if(timer===null)timer=setInterval(sample,50);});
+  sample();
   return {get state(){return {active:!paused,...game.state};},course,pause};
 }
 export const rawGameRequested=()=>true;
