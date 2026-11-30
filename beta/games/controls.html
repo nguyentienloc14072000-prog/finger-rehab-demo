@@ -1,0 +1,15 @@
+<form id="launch" hidden><div class="launch-details"><strong id="plan-name"></strong><span id="prescription"></span><span id="posture"></span></div>
+<label class="consent"><input type="checkbox" id="confirmed" required><span id="confirmation"></span></label>
+<label class="field"><span id="source-label">Nguồn lực</span><select id="source" aria-labelledby="source-label"><option value="simulator">Bộ mô phỏng</option><option value="manual">Điều khiển tay mô phỏng</option></select></label>
+<div id="network-choice" hidden><label>Thiết bị được giao<select id="network-device"></select></label> <button type="button" id="network-refresh">Kiểm tra lại</button><span id="network-status" role="status"></span></div>
+<div id="replay-fields" hidden><label class="field">Bản ghi nguồn<select id="recording" disabled></select></label>
+<button id="more-recordings" type="button" hidden>Tải thêm bản ghi</button><span id="recording-status" role="status"></span></div>
+<button class="primary" id="start">Bắt đầu</button></form>
+<div id="active" hidden>
+<div class="dose-hud"><strong id="cue" role="status" tabindex="-1"></strong><span class="force-zone" id="zone-label"></span><strong id="count"></strong><progress id="dose-progress" max="1" value="0" aria-label="Tiến độ bài tập"></progress></div>
+<div id="live-actions">
+<button id="press" class="primary" hidden type="button"></button><button id="pause" type="button">Tạm dừng</button><button id="check" hidden type="button">Kiểm tra nguồn</button><button id="resume" hidden type="button">Tiếp tục</button><button id="stop" type="button">Kết thúc</button><button id="pain" class="pain" type="button">Đau · Dừng ngay</button></div>
+<label id="manual-force" hidden><span>Mức lực khi ấn <output id="demand-label"></output></span><input id="demand" type="range" min="0" step="any" aria-label="Mức lực khi ấn"></label>
+<details class="dose-tech"><summary>Chi tiết giao thức</summary><div class="hud-data"><strong id="force">— N</strong><span id="band"></span><span id="time"></span><span id="hold"></span></div></details><small id="origin"></small>
+</div>
+<div id="summary" hidden><h2 tabindex="-1" id="summary-title"></h2><p id="result"></p><a class="quiet" id="session-result" href="/finger-rehab-demo/beta/index.html">Kết quả và cảm nhận</a> <a class="quiet" id="original-result" hidden>Xem bản ghi nguồn</a> <button id="again">Trở lại kế hoạch</button></div>

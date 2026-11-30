@@ -1,0 +1,5 @@
+.orchard-links{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.orchard-links a.primary{display:inline-flex;align-items:center}
+.game #preview p{max-width:64ch}
+#harvest-stage{position:absolute;left:clamp(8px,2vw,20px);top:clamp(8px,2vw,20px);padding:.35rem .72rem;background:#fff7e9ed;border:1px solid #ae9d77;border-radius:8px;color:#493d2d;font-weight:650;pointer-events:none;font-variant-numeric:tabular-nums}
+@media(max-width:580px){.orchard-links{width:100%}.flight-head p{font-size:.77rem}.game-ident{gap:5px}}

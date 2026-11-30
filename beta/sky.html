@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#183c37"><title>Sky Journey · FINGER REHAB</title><link rel="stylesheet" href="/finger-rehab-demo/beta/styles.css"><link rel="stylesheet" href="/finger-rehab-demo/beta/games/sky/sky.css"><script type="module" src="/finger-rehab-demo/beta/games/sky/main.js"></script></head>
+<body class="game"><a class="skip" href="#dock" tabindex="0">Đến bảng điều khiển</a>
+<main class="flight-shell">
+<header class="flight-head"><div class="game-ident"><a class="brand" href="/finger-rehab-demo/beta/index.html" aria-label="FINGER REHAB"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span></a><h1>Sky Journey</h1></div><p id="identity">Xem trước · Khinh khí cầu</p><a id="back" href="/finger-rehab-demo/beta/index.html">Hồ sơ</a></header>
+<div id="stage" class="stage"><canvas id="view" role="img" aria-label="Khinh khí cầu, cổng giữ độ cao và bến theo chặng đã hoàn thành"></canvas>
+<div id="flight-route" hidden><span id="district-name"></span><progress id="route-progress" aria-label="Chặng bay đã hoàn thành" max="1" value="0"></progress><span id="route-caption"></span></div>
+<div id="view-error" hidden role="alert"></div></div>
+<section id="dock" class="flight-dock" aria-label="Điều khiển chuyến bay" tabindex="-1">
+<div id="session-panel"></div>
+<div id="bird-controls" hidden><p id="course-readout" hidden></p><button id="bird-toggle" type="button" aria-pressed="true">Tắt chim</button></div>
+<div id="preview" class="preview" hidden><div><strong>Bay qua thung lũng</strong><p>Chọn hồ sơ và một kế hoạch để điều khiển khinh khí cầu bằng lực ấn.</p></div><a class="primary" href="/finger-rehab-demo/beta/index.html">Chọn hồ sơ</a></div>
+<div class="flight-settings"><p id="notice" role="status">Đang chuẩn bị cảnh bay…</p><span id="earned" role="status"></span><div class="preferences"><button id="motion" type="button" aria-pressed="false">Giảm chuyển động</button><button id="sound" hidden type="button" aria-pressed="false">Âm thanh tắt</button></div></div>
+</section></main></body></html>
