@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cảm biến USB · FINGER REHAB</title><link rel="stylesheet" href="/finger-rehab-demo/beta/styles.css"><link rel="stylesheet" href="/finger-rehab-demo/beta/live.css"><link rel="stylesheet" href="/finger-rehab-demo/beta/usb.css"><script type="module" src="/finger-rehab-demo/beta/usb.js"></script></head>
+<body><a class="skip" href="#main">Đến nội dung chính</a>
+<header class="mast"><div class="wrap topbar"><a class="brand" target="_top" href="/finger-rehab-demo/beta/index.html">FINGER <span class="light-brand">REHAB</span></a></div></header>
+<main class="wrap lab" id="main"><h1>Cảm biến USB</h1><p class="intro">Ấn một ngón lên nút và theo dõi tín hiệu từ bo đang cắm vào laptop.</p>
+<div class="lab-grid"><section class="monitor" aria-labelledby="trace-label"><div class="monitor-top"><div><h2 id="trace-label">Tín hiệu so với mốc 0</h2><div class="force"><span id="delta">—</span> <small>counts</small></div></div><span class="source-tag" id="port">USB</span></div>
+<svg id="chart" viewBox="0 0 660 210" role="img" aria-label="Chênh lệch RAW theo thời gian tính bằng giây"><g id="grid"></g><path id="trace" fill="none" stroke="#146d61" stroke-width="3"></path></svg>
+<dl class="readouts"><div><dt>RAW hiện tại</dt><dd id="raw">—</dd></div><div><dt>Mốc khi thả</dt><dd id="zero">—</dd></div><div><dt>Nhịp nhận USB</dt><dd id="rate">—</dd></div></dl></section>
+<section class="controls" aria-labelledby="game-title"><h2 id="game-title">Chơi game bằng USB</h2><p>Đặt thiết bị vững, thả ngón tay hoàn toàn rồi bấm lấy mốc. Bạn sẽ thử ba lần ấn ở mức thoải mái.</p>
+<button class="primary" id="tare" disabled>Lấy mốc 0</button><p role="status" id="state" tabindex="-1">Đang tìm nguồn USB…</p><p id="spread" class="minor"></p>
+<p role="status" id="setup-info" tabindex="-1"></p><button type="button" id="transition" hidden></button> <button type="button" id="mark" hidden></button>
+<progress id="control-bar" max="1" value="0" aria-label="Mức ấn theo khoảng cá nhân"></progress> <output id="control-reading"></output>
+<button type="button" id="confirm-control" hidden>Thanh phản hồi đúng · Xác nhận</button>
+<button type="button" id="setup-export" hidden>Tải bản ghi thiết lập RAW</button>
+<form id="game-form" method="get">
+  <input type="hidden" name="input" value="usb">
+  <div id="usb-position" hidden><p id="case-name"></p><label>Tay <select name="hand" disabled></select></label> <label>Ngón <select name="finger" disabled></select></label></div>
+  <details class="bench-setup"><summary>Số lượt và thời gian</summary>
+  <div class="raw-settings">
+    <label>Số lượt ấn–thả<input name="goal" type="number" min="1" max="100" value="5" required></label>
+    <label>Thời gian giữ (ms)<input id="holdMs" name="holdMs" type="number" min="100" max="60000" value="800" required></label>
+    <label>Thời hạn (giây)<input name="seconds" type="number" min="1" max="1800" value="180" required></label>
+    <label>Nghỉ giữa lượt (giây)<input name="rest" type="number" min="0" max="60" value="0" required></label>
+  </div><p id="bench-band" class="minor"></p></details>
+  <fieldset id="usb-games" disabled>
+    <legend>Chọn trò chơi</legend>
+    <span id="game-entry-hint" class="minor" role="status">Bạn có thể chọn trò trước khi thiết lập cảm biến.</span>
+    <button class="secondary" type="submit" data-game="sky" formaction="sky.html">Sky Journey</button>
+    <button class="secondary" type="submit" data-game="garden" formaction="garden.html">Healing Garden</button>
+    <button class="secondary" type="submit" data-game="harvest" formaction="harvest.html">Fruit Harvest</button>
+  </fieldset>
+</form><details id="diagnostic" class="bench-setup"><summary>Chẩn đoán và ghi RAW</summary>
+<p>Thả tay, lấy mốc 0 rồi bắt đầu ghi. Giữ yên vài giây, ấn–thả vài lần và dừng ghi để xuất tệp.</p>
+<p id="timing"></p><p id="timeout"></p><p>Nhịp thiết bị, tốc độ ADC và số dòng trùng hoặc mất tại bo chưa xác định với định dạng RAW/OFFSET.</p>
+<button type="button" id="capture-raw" disabled>Bắt đầu bản ghi</button> <button type="button" id="export-raw" disabled>Xuất JSON</button><output id="capture-summary"></output></details></section></div></main></body></html>

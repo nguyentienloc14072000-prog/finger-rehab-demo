@@ -1,0 +1,9 @@
+body{margin:0;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+.device-toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:.55rem 1rem;padding:.6rem clamp(.8rem,3vw,2rem);border-bottom:1px solid #cbdad4}
+.device-toolbar a{margin-inline-start:auto}
+.device-toolbar [hidden],#workspace[hidden],#instructions[hidden]{display:none}
+#instructions{width:min(42rem,90%);margin:clamp(1.5rem,6vh,4rem) auto;line-height:1.65}
+#instructions h1{font-size:clamp(1.5rem,4vw,2.1rem)}
+#instructions li{padding:.35rem 0}
+body.connected{height:100vh;height:100dvh}
+#workspace{border:0;width:100%;flex:1 1 0;min-height:0}

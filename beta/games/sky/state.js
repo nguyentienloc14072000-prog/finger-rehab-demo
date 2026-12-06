@@ -6,7 +6,7 @@ const PERIOD_MS=6000, CROSSING_MS=4000;
 
 // Both the USB bridge and browser run on this laptop. Use the host's epoch
 // milliseconds for acquisition, keyboard controls and the crossing schedule.
-export function birdCourse(threshold,ceiling=threshold*2.5){
+export function birdCourse(threshold,ceiling=threshold*2.5,polarity=1,release=threshold*.25){
   let current=null,pending=[],source=null,expires=-Infinity,paused=false,enabled=true;
   let passed=0,hits=0;
   function close(time){
@@ -38,14 +38,14 @@ export function birdCourse(threshold,ceiling=threshold*2.5){
         while(run.next<=through){
           for(const point of p.samples){
             if(point.ms<=run.examined || point.ms>run.next)continue;
-            const level=point.raw-source.zero.raw;
-            if(!point.valid || level>ceiling)run.armed=false;
-            else if(level<=threshold*.25)run.armed=true;
+            const level=polarity*(point.raw-source.zero.raw);
+            if(!point.valid || level>ceiling || level < -release)run.armed=false;
+            else if(level<=release)run.armed=true;
           }
           run.examined=run.next;
           const sample=p.samples.findLast(s=>s.ms<=run.next);
           const fresh=sample?.valid && run.next-sample.ms<=p.staleMs;
-          const level=fresh?sample.raw-source.zero.raw:0;
+          const level=fresh?polarity*(sample.raw-source.zero.raw):0;
           const outcome=!fresh?'unknown':level>ceiling?'adjust':!run.armed?'rest':level>=threshold?'passed':'hit';
           if(outcome==='passed'){passed++;run.armed=false;}
           if(outcome==='hit')hits++;
@@ -57,7 +57,7 @@ export function birdCourse(threshold,ceiling=threshold*2.5){
     }
     expires=p.status==='receiving' && zero && last?.valid?last.ms+p.staleMs:-Infinity;
     if(zero)source={epoch:p.epoch,zero};
-    open(received,Boolean(zero && last?.valid && last.raw-zero.raw<=threshold*.25));
+    open(received,Boolean(zero && last?.valid && polarity*(last.raw-zero.raw)<=release && polarity*(last.raw-zero.raw)>=-release));
   }
   function frame(time){
     const active=!!current && time<=expires;
