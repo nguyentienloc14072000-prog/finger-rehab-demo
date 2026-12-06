@@ -1,14 +1,13 @@
-.controls #tare {margin-block:1rem .6rem}
-.controls #state {margin-block:.6rem}
-#raw,#zero,#delta,#rate {font-variant-numeric:tabular-nums}
-#chart text {font:13px "Segoe UI",sans-serif;fill:#47615c}
-#usb-games {display:grid;gap:.5rem;border:0;padding:0;margin:1rem 0 0;min-width:0}
-#usb-games legend {padding:0;margin-bottom:.5rem;font-weight:650}
-#span {width:100%;min-height:44px;padding:6px 8px}
-.raw-settings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem .8rem;margin-block:.6rem}
-.raw-settings input{display:block;width:100%;min-height:44px;padding:6px 8px}
-@media(max-width:820px){.lab-grid .controls{grid-row:1}}
-.bench-setup summary{cursor:pointer;min-height:44px;padding-block:10px;font-weight:600}
-.controls #usb-games .game-choice{grid-template-columns:92px minmax(0,1fr);grid-template-rows:auto;align-items:center}
-.controls #usb-games .game-choice:disabled{opacity:.8}
-.controls #usb-games .game-choice[aria-pressed="true"]{outline:2px solid #146d61;outline-offset:1px}
+#sampling[hidden],#chooser[hidden]{display:none}
+#chooser,#sampling{margin-inline:auto}#chooser{max-width:65rem}#sampling{max-width:40rem}
+#usb-games{gap:1rem;margin-top:1.5rem}.game-choices .game-choice{grid-template-rows:auto 1fr;border:1px solid #74998a;background:white}
+#usb-games span{padding:1rem;gap:.35rem}#usb-games strong{font-size:1.18rem}
+#usb-games b{color:#11644c;margin-top:.55rem}.game-choice:hover b{text-decoration:underline}
+.controls{margin-top:1rem}.controls h2{margin:0}.controls p{margin-block:.7rem}
+.trial-list{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);padding:0;gap:.5rem}
+.trial-list li{background:#eef6f0;border-radius:.5rem;padding:.65rem;font-size:.88rem}.trial-list output{display:block;font-weight:700;font-variant-numeric:tabular-nums}
+.bench-setup summary{cursor:pointer;padding-block:.6rem;font-weight:600}
+.raw-settings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem .8rem}.raw-settings input{display:block;width:100%;min-height:44px}
+#confirm-control{width:100%;justify-content:center;margin-top:1rem}#confirm-control:disabled{background:#dce4df;color:#53645b;opacity:1}
+#chart text{font:13px "Segoe UI",sans-serif;fill:#47615c}
+@media(max-width:540px){#usb-games{grid-template-columns:1fr}#usb-games .game-choice{grid-template:1fr/7rem 1fr;align-items:center}#usb-games img{height:100%;min-height:5rem}#usb-games span{padding:.6rem}#usb-games b{margin:0}}

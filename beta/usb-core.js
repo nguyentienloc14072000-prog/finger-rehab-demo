@@ -80,7 +80,11 @@ export function checkWindow(rows,label,markedAt,staleMs){
   return {label,markedAt,rows:rows.map(({seq,ms,raw,offset,valid})=>({seq,ms,raw,offset,valid}))};
 }
 
-export function assessControl({port,epoch,zero,windows,staleMs}){
+export function trialDifference(held,released){
+  return median(held.rows.map(r=>r.raw))-median(released.rows.map(r=>r.raw));
+}
+
+export function assessControl({port,epoch,zero,windows,staleMs,version=1}){
   if(!port || !epoch || !zero || zero.epoch!==epoch || !Number.isFinite(zero.raw) ||
      !Number.isFinite(staleMs)||staleMs<=0||windows.length!==7)throw Error('Thiếu cửa sổ lấy mốc hoặc ba lần ấn–thả.');
   let prev=null;
@@ -93,6 +97,18 @@ export function assessControl({port,epoch,zero,windows,staleMs}){
   }
   const base=windows[0].rows.map(r=>r.raw),noise=Math.max(...base)-Math.min(...base);
   if(median(base)!==zero.raw || zero.last!==windows[0].rows.at(-1).seq)throw Error('Mốc đã đổi, hãy lấy lại mốc.');
+  if(version===2){
+    const rests=[2,4,6].map(i=>median(windows[i].rows.map(r=>r.raw)));
+    const deltas=rests.map((_,i)=>trialDifference(windows[i*2+1],windows[i*2+2]));
+    const typical=median(deltas);
+    const polarity=Math.sign(typical) || Math.sign(deltas.find(v=>v!==0)??1);
+    const amplitude=median(deltas.map(Math.abs));
+    const threshold=Math.min(8388606,Math.max(100,Math.floor(amplitude*.58)));
+    const cap=Math.min(8388607,Math.max(threshold+1,Math.ceil(amplitude*1.65)));
+    return {port,epoch,zero:{raw:zero.raw,last:zero.last,epoch},restRaw:rests[2],polarity,amplitude,noise,threshold,cap,
+      baselineTolerance:Math.min(threshold*.24,Math.max(4,noise*1.5,amplitude*.1)),confirmedAt:null,unit:'counts',deltas};
+  }
+  if(version!==1)throw Error('Phiên bản lấy mẫu chưa được hỗ trợ.');
   const holds=windows.filter(w=>w.label==='held').map(w=>w.rows.map(r=>r.raw-zero.raw));
   const deltas=holds.map(median),polarity=Math.sign(deltas[0]),amplitude=median(deltas)*polarity;
   if(!polarity || deltas.some(d=>Math.sign(d)!==polarity))throw Error('Chiều ấn chưa nhất quán. Kiểm tra bộ gá rồi thử lại.');

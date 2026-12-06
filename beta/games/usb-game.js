@@ -123,9 +123,10 @@ export function rawRun(dose,startedAt,course,profile=null){
     boundary=now;game.resume();lowChecks=0;firstCheck=null;course?.resume(now);
     return true;
   }
+  function gameZero(z){return z && profile?.restRaw!=null?{...z,raw:profile.restRaw}:z;}
   function packet({packet:p,zero:z},now){
     tick(now);
-    if(game.state.finished){course?.packet(p,profile && !sameZero(profile.zero,z)?null:z,now);return;}
+    if(game.state.finished){course?.packet(p,profile && !sameZero(profile.zero,z)?null:gameZero(z),now);return;}
     const tail=p.samples.at(-1);
     const changed=epoch!==null && p.epoch!=null && epoch!==p.epoch;
     if(changed){
@@ -139,7 +140,7 @@ export function rawRun(dose,startedAt,course,profile=null){
     }
     const offline=p.status!=='receiving';
     connected=!!(known && !offline && tail?.valid===true && tail.ms<=now && now<=tail.ms+p.staleMs);
-    delta=connected?polarity*(tail.raw-zero.raw):null;
+    delta=connected?polarity*(tail.raw-gameZero(zero).raw):null;
     expires=connected?tail.ms+p.staleMs:-Infinity;
     let packetFault=null;
     if(offline)packetFault=p.status==='saturation'?'saturation':p.status==='stale'?'stale':'disconnect';
@@ -153,7 +154,7 @@ export function rawRun(dose,startedAt,course,profile=null){
       const prior=previous;
       previous=point;cursor=point.seq;
       if(point.ms<startedAt)continue;
-      const rawZero=known?z.raw:null,signed=rawZero==null?null:point.raw-rawZero,value=signed===null?null:polarity*signed;
+      const rawZero=known?gameZero(z).raw:null,signed=rawZero==null?null:point.raw-rawZero,value=signed===null?null:polarity*signed;
       const fault=sampleFault(point,rawZero,p.staleMs,prior);
       const outside=value!==null && (value>dose.cap || value < -(profile?.baselineTolerance??dose.threshold));
       let disposition=packetFault;
@@ -180,7 +181,7 @@ export function rawRun(dose,startedAt,course,profile=null){
       if(journal.length>=150000)finish('journal-limit',now);
       if(game.state.finished)break;
     }
-    course?.packet(p,known?z:null,now);
+    course?.packet(p,known?gameZero(z):null,now);
   }
   function csv(){
     const columns='seq,host_received_ms,raw_counts,zero_counts,delta_counts,paused,press_release_count,source_valid,sample_status,source_epoch,'+
@@ -274,7 +275,7 @@ export function usbGamePanel({makeCourse}={}){
     band.textContent=s.finished?'Kết thúc':!run.connected?'Chờ RAW':paused?'Đang dừng':s.resting?'Đang nghỉ':
       s.inZone?'Trong dải':run.delta>dose.high?'Trên dải':'Dưới dải';
     score.textContent=s.count+' lần ấn–thả';
-    reading.textContent=run.delta===null?'Chưa có mẫu mới':'RAW '+format(lastPoint.raw)+' · Mốc '+format(profile.zero.raw)+' · Chiều '+(profile.polarity===1?'+1':'−1')+' · Tín hiệu '+format(run.delta)+' counts';
+    reading.textContent=run.delta===null?'Chưa có mẫu mới':'RAW '+format(lastPoint.raw)+' · Mốc '+format(profile.restRaw??profile.zero.raw)+' · Chiều '+(profile.polarity===1?'+1':'−1')+' · Tín hiệu '+format(run.delta)+' counts';
     $('notice').textContent=s.reason==='manual'?'Đã tạm dừng. Thả tay trước khi tiếp tục.':
       paused?capturing?'Đang lấy mốc 0 · giữ tay thả.':needsZero?'Quay lại Cảm biến USB để thiết lập lại.':'Thả tay và xác nhận tiếp tục.':'';
     toggle.textContent=paused?'Tiếp tục':'Tạm dừng';toggle.disabled=s.finished || (paused && !run.canResume(now));

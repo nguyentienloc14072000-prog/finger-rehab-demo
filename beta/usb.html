@@ -1,13 +1,9 @@
 <!doctype html>
-<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Chơi bằng USB · Finger Rehab</title><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="serial/device.css">
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Luyện tập bằng USB · Finger Rehab</title><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="serial/device.css">
 <script type="module" src="serial/device.js"></script></head>
-<body><header class="device-toolbar"><strong>Finger Rehab · USB</strong>
-<button class="primary" id="connect" disabled>Kết nối USB</button><button class="secondary" id="disconnect" hidden>Ngắt USB</button>
-<span id="connection" role="status"></span><a href="index.html">Chơi thử bằng bàn phím</a></header>
-<main id="instructions"><h1>Chơi bằng load cell trên máy của bạn</h1>
-<ol><li>Cắm bo bằng cáp USB truyền dữ liệu. Đóng Serial Monitor nếu đang mở.</li><li>Bấm <strong>Kết nối USB</strong>, chọn cổng của bo (thường có chữ CH340, USB Serial hoặc Arduino), rồi bấm <strong>Connect</strong>.</li>
-<li>Chọn game, thả tay để lấy mốc 0 rồi làm ba lượt ấn nhẹ và thả theo hướng dẫn.</li></ol>
-<p>Dùng Chrome hoặc Edge trên máy tính. Bo cần gửi dòng RAW và OFFSET ở 115200 baud. Số đo được xử lý ngay trong trình duyệt.</p></main>
-<iframe id="workspace" title="Thiết lập và chơi bằng cảm biến USB" hidden></iframe>
-</body></html>
+<body class="connected"><header class="device-toolbar"><div id="port-tools" hidden>
+<button class="primary" id="connect" disabled>Kết nối USB</button> <button class="secondary" id="disconnect" hidden>Ngắt USB</button>
+<span id="connection" role="status"></span></div>
+<a href="https://github.com/nguyentienloc14072000-prog/finger-rehab-demo/releases/download/windows-full-2026.12.06/Finger-Rehab-Windows-x64.zip">Tải bản Windows có hồ sơ bệnh nhân</a><a href="index.html">Chơi bằng bàn phím</a></header>
+<iframe id="workspace" title="Chọn trò và luyện tập bằng cảm biến USB"></iframe></body></html>

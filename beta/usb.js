@@ -1,41 +1,24 @@
-import {assessControl,checkWindow,holdSamples,readControl,sameZero,setupKey} from './usb-source.js';
+import {assessControl,checkWindow,holdSamples,sameZero,setupKey,trialDifference} from './usb-source.js';
 
 function setupPanel($){
-  let evidence=null,active=null,previous=null,point=null,profile=readControl(),candidate=null,moving=null,message='';
+  let evidence=null,active=null,previous=null,point=null,candidate=null,moving=null,message='';
   const caseId=new URLSearchParams(location.search).get('case');
-  const form=$('game-form'),choices=[...form.querySelectorAll('[data-game]')];
+  const form=$('game-form'),choices=[...$('usb-games').querySelectorAll('[data-game]')];
+  const trials=[...document.querySelectorAll('.trial-list output')];
   let selected=null;
-  function ready(){
-    return profile && point?.packet.status==='receiving' && profile.scope===scope() &&
-      point.packet.port===profile.port && sameZero(profile.zero,point.zero) &&
-      Date.now()-point.packet.samples.at(-1)?.ms<=point.packet.staleMs;
+  function view(focus){
+    const choice=choices.find(link=>link.hash===location.hash);
+    if(selected!==choice){reset();evidence=null;selected=choice;}
+    $('chooser').hidden=!!choice;$('sampling').hidden=!choice;
+    if(choice){
+      form.action=choice.dataset.action;
+      $('sample-title').textContent='Lấy mẫu · '+choice.querySelector('strong').textContent;
+    }
+    if(window.parent!==window && document.referrer && new URL(document.referrer).origin===location.origin)window.parent.fingerUsb?.showConnection(!!choice);
+    if(point)update(point);
+    if(focus){(choice?$('sample-title'):$('game-title')).focus();window.scrollTo(0,0);}
   }
-  function selectGame(button){
-    selected=button;
-    for(const choice of choices)choice.setAttribute('aria-pressed',String(choice===selected));
-    $('game-entry-hint').textContent='Đã chọn '+button.getAttribute('aria-label')+'. Hoàn tất bước thiết lập phía trên để vào trò.';
-    $('confirm-control').textContent='Xác nhận và vào '+button.getAttribute('aria-label');
-    const target=point?.packet.status!=='receiving'?$('state'):
-      !$('confirm-control').hidden && !$('confirm-control').disabled?$('confirm-control'):
-      !$('mark').hidden?$('mark'):active || $('tare').disabled?$('setup-info'):$('tare');
-    target.focus();
-    target.scrollIntoView({block:'center'});
-  }
-  for(const button of choices){
-    describeGame(button,button.dataset.game);
-    button.setAttribute('aria-pressed','false');
-    button.addEventListener('click',event=>{
-      if(ready())return;
-      event.preventDefault();
-      selectGame(button);
-    });
-  }
-  form.addEventListener('submit',event=>{
-    if(ready())return;
-    event.preventDefault();
-    if(event.submitter)selectGame(event.submitter);
-  });
-  $('usb-games').disabled=false;
+  window.addEventListener('hashchange',()=>view(true));
   function scope(){
     if(!caseId)return '';
     const fields=$('game-form').elements;
@@ -43,11 +26,11 @@ function setupPanel($){
   }
   const actions=['held','released','held','released','held','released'];
   function reset(note=''){
-    sessionStorage.removeItem(setupKey);sessionStorage.removeItem('usb.setup.windows');profile=null;candidate=null;active=null;moving=null;message=note;
+    sessionStorage.removeItem(setupKey);sessionStorage.removeItem('usb.setup.windows');candidate=null;active=null;moving=null;message=note;
     if(evidence && !evidence.finishedAt){evidence.finishedAt=Date.now();evidence.result=note || 'restart';}
   }
   function begin(sample,at){
-    reset();sessionStorage.removeItem('usb.setup.lastExport');evidence={version:1,source:'local-serial',port:sample.packet.port,epoch:sample.packet.epoch,
+    reset();sessionStorage.removeItem('usb.setup.lastExport');evidence={version:2,source:'local-serial',port:sample.packet.port,epoch:sample.packet.epoch,
       scope:scope(),staleMs:sample.packet.staleMs,startedAt:at,windows:[],actions:[],observations:[],errors:[]};
     previous=sample.packet.samples.at(-1);mark('unloaded',evidence.startedAt);
   }
@@ -60,13 +43,12 @@ function setupPanel($){
     point=state;const {packet,zero,capturing}=state,tail=packet.samples.at(-1);
     const selection=scope();
     if(caseId && !selection)$('tare').disabled=true;
-    if((profile && selection!==null && profile.scope!==selection) || (evidence && !evidence.finishedAt && selection!==evidence.scope))reset('Tay, ngón hoặc hồ sơ đã đổi. Hãy lấy lại mốc.');
-    if(profile && (packet.status!=='receiving'||packet.port!==profile.port||!sameZero(profile.zero,zero)))reset('Nguồn hoặc mốc đã đổi.');
+    if(evidence && !evidence.finishedAt && selection!==evidence.scope)reset('Tay, ngón hoặc hồ sơ đã đổi. Hãy lấy lại mốc.');
     if(evidence && !evidence.finishedAt){
       try{
         if(packet.epoch!==evidence.epoch || packet.status!=='receiving' || (!capturing && !zero) ||
            (evidence.zero&&!sameZero(evidence.zero,zero)))throw Error('Mất mẫu hoặc đổi mốc trong khi thiết lập.');
-        for(const r of packet.samples){
+        for(const r of candidate?[]:packet.samples){
           if(r.seq<=previous.seq)continue;
           if(r.seq!==previous.seq+1 || r.ms<=previous.ms || r.ms-previous.ms>packet.staleMs || !r.valid)throw Error('Mẫu lỗi hoặc bị ngắt.');
           previous=r;
@@ -82,8 +64,8 @@ function setupPanel($){
         if(!active && evidence.windows.length===7 && !candidate)candidate=assessControl(evidence);
       }catch(e){fail(e.message);}
     }
-    const p=profile??candidate,n=evidence?.windows.length??0;
-    const directed=p && zero && tail?.valid?p.polarity*(tail.raw-zero.raw):null;
+    const p=candidate,n=evidence?.windows.length??0;
+    const directed=p && zero && tail?.valid?p.polarity*(tail.raw-(p.restRaw??zero.raw)):null;
     $('control-bar').max=p?.amplitude??1;$('control-bar').value=Math.max(0,directed??0);
     $('control-reading').textContent=p && directed!==null?Math.round(directed)+' / '+Math.round(p.amplitude)+' counts':'';
     const next=actions[n-1],running=evidence&&!evidence.finishedAt;
@@ -91,12 +73,23 @@ function setupPanel($){
     $('transition').hidden=$('mark').hidden || !!moving;
     $('transition').textContent=next==='held'?'Đánh dấu lúc bắt đầu ấn':'Đánh dấu lúc bắt đầu thả';
     $('mark').textContent=next==='held'?'Đang ấn và giữ':'Đã thả hoàn toàn';
-    $('confirm-control').hidden=!candidate||!!profile;
-    $('confirm-control').disabled=directed===null || Math.abs(directed)> (p?.baselineTolerance??0);
-    $('setup-info').textContent=message || (profile?'Đã sẵn sàng. Chọn game bên dưới.':candidate?'Ấn nhẹ để xem thanh tăng, rồi thả hẳn và xác nhận.':
-      active?(active.label==='held'?'Tiếp tục giữ nhẹ': 'Tiếp tục thả tay')+' · '+active.rows.length+'/'+(active.label==='unloaded'?16:holdSamples)+' mẫu':
-      running?('Lượt '+Math.ceil(n/2)+'/3 · '+(next==='held'?'Ấn nhẹ đến mức thoải mái, giữ yên rồi bấm “Đang ấn và giữ”.':'Thả hẳn rồi bấm “Đã thả hoàn toàn”.')):'Thả hoàn toàn rồi bấm Lấy mốc 0.');
-    $('setup-export').hidden=!evidence && !(profile && sessionStorage.getItem('usb.setup.lastExport'));
+    const fresh=tail?.valid && Date.now()-tail.ms<=packet.staleMs;
+    $('confirm-control').disabled=!(selected && candidate && running && fresh && packet.status==='receiving' && selection===evidence.scope && sameZero(zero,evidence.zero));
+    $('tare').hidden=!!running && !candidate;
+    $('tare').textContent=running?'Lấy mẫu lại':'Lấy mốc khi thả';
+    const finished=running?Math.floor((n-1-(active?1:0))/2):0;
+    trials.forEach((output,i)=>{
+      const pair=evidence?.windows.slice(1+i*2,3+i*2);
+      if(i>=finished || pair?.length!==2){if(output.textContent!=='—')output.textContent='—';return;}
+      const value=fmt(trialDifference(pair[0],pair[1]))+' counts';
+      if(output.textContent!==value)output.textContent=value;
+    });
+    const guide=message || (candidate?'Đã ghi đủ 3/3 lượt. Bấm Bắt đầu để vào trò.':
+      active?(active.label==='held'?'Giữ nguyên mức ấn':'Tiếp tục thả tay')+' · '+active.rows.length+'/'+(active.label==='unloaded'?16:holdSamples)+' mẫu':
+      running?('Lượt '+Math.ceil(n/2)+'/3 · '+(next==='held'?'Ấn nhẹ và giữ, rồi bấm “Đang ấn và giữ”.':'Thả tay, rồi bấm “Đã thả hoàn toàn”.')):
+      'Thả tay rồi bấm Lấy mốc khi thả.');
+    if($('setup-info').textContent!==guide)$('setup-info').textContent=guide;
+    $('setup-export').hidden=!evidence;
     return p;
   }
   $('transition').onclick=()=>{
@@ -106,28 +99,26 @@ function setupPanel($){
     }
   };
   $('mark').onclick=()=>{if(!active && evidence && !evidence.finishedAt){mark(actions[evidence.windows.length-1]);update(point);}};
-  $('confirm-control').onclick=()=>{
-    if(!candidate || !point?.zero || $('confirm-control').disabled)return;
-    profile={...candidate,scope:scope(),confirmedAt:Date.now()};evidence.control=profile;evidence.finishedAt=profile.confirmedAt;evidence.result='confirmed';
-    sessionStorage.setItem('usb.setup.windows',JSON.stringify({scope:evidence.scope,port:evidence.port,epoch:evidence.epoch,zero:evidence.zero,windows:evidence.windows,staleMs:evidence.staleMs,confirmedAt:profile.confirmedAt}));
-    sessionStorage.setItem(setupKey,JSON.stringify(profile));candidate=null;update(point);
-    if(selected && ready()){
-      try{sessionStorage.setItem('usb.setup.lastExport',JSON.stringify(evidence));}
-      catch{message='Thiết lập đã xong. Bấm tải bản ghi RAW rồi chọn lại trò chơi.';update(point);return;}
-      form.requestSubmit(selected);
-    }
-  };
+  form.addEventListener('submit',event=>{
+    if(point)update(point);
+    if($('confirm-control').disabled || !form.reportValidity()){event.preventDefault();return;}
+    const profile={...candidate,scope:scope(),confirmedAt:Date.now()};
+    evidence.control=profile;evidence.finishedAt=profile.confirmedAt;evidence.result='confirmed';
+    const {version,port,epoch,zero,windows,staleMs}=evidence;
+    sessionStorage.setItem('usb.setup.windows',JSON.stringify({version,scope:profile.scope,port,epoch,zero,windows,staleMs,confirmedAt:profile.confirmedAt}));
+    sessionStorage.setItem(setupKey,JSON.stringify(profile));
+    try{sessionStorage.setItem('usb.setup.lastExport',JSON.stringify(evidence));}catch{}
+  });
   $('setup-export').onclick=()=>{
     const record=evidence??JSON.parse(sessionStorage.getItem('usb.setup.lastExport'));
     if(!record)return;
     const url=URL.createObjectURL(new Blob([JSON.stringify(record,null,2)],{type:'application/json'}));
     const a=document.createElement('a');a.href=url;a.download='usb-setup-'+record.startedAt+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
   };
-  return {begin,update};
+  view(false);return {begin,update};
 }
 
 import {readUsb} from './usb-source.js';
-import {describeGame} from './game-picker.js';
 const $=id=>document.getElementById(id),fmt=n=>n.toLocaleString('vi-VN',{maximumFractionDigits:1});
 const ns='http://www.w3.org/2000/svg';
 function axis(x,y,text,anchor='start'){
@@ -160,6 +151,9 @@ const states={waiting:'Chờ bo gửi dòng RAW. Kiểm tra cáp và đóng Seri
 function connectionHint(packet){
   const port=packet.port;
   const hints={
+    unselected:'Bấm Kết nối USB và chọn cổng của bo.',
+    choosing:'Chọn cổng của bo trong hộp thoại của trình duyệt.',
+    choose:'Có cổng nối tiếp nhưng chưa xác định được bo. Đóng cửa sổ chạy Finger Rehab, mở CHON-CONG-USB.cmd và chọn đúng cổng của bo.',
     missing:'Windows chưa thấy '+port+'. Cắm bo bằng cáp USB truyền dữ liệu. Trang sẽ tự nối lại khi cổng xuất hiện.',
     access:'Windows từ chối mở '+port+'. Đóng Serial Monitor hoặc ứng dụng đang dùng cổng, rồi chờ trang tự nối lại.',
     open:'Đã mở '+port+' ở 115200 baud. Đang chờ bo gửi dòng RAW đầu tiên.',
@@ -182,7 +176,7 @@ const source=readUsb(({packet,zero,delta,capturing,taken})=>{
   const profile=setup.update(latest);
   const window=rows.slice(-16),dt=window.at(-1)?.ms-window[0]?.ms;
   $('rate').textContent=live && dt>0?fmt(1000*(window.length-1)/dt)+' dòng/s':'—';
-  const state=packet.status==='waiting'?connectionHint(packet):!live?states[packet.status]:capturing?'Đang lấy mốc · '+taken+'/16 mẫu':zero?'Đang nhận tín hiệu so với mốc đã lấy.':'Đã nhận RAW. Thả tay rồi chọn Lấy mốc 0.';
+  const state=packet.status==='waiting'?connectionHint(packet):!live?states[packet.status]:capturing?'Đang lấy mốc · '+taken+'/16 mẫu':zero?'Đang nhận tín hiệu so với mốc đã lấy.':'Đã kết nối cảm biến.';
   if($('state').textContent!==state)$('state').textContent=state;
   $('spread').textContent=zero?'Biên độ không tải '+fmt(zero.spread)+' counts.':'';
   $('bench-band').textContent=profile?'Dải giữ '+fmt(profile.threshold)+'–'+fmt(Math.min(profile.cap,Math.floor(profile.threshold*2.5)))+' counts.':'';
@@ -192,4 +186,4 @@ const source=readUsb(({packet,zero,delta,capturing,taken})=>{
 $('tare').onclick=()=>{if(latest){const at=Date.now();setup.begin(latest,at);source.tare(at);}};
 window.addEventListener('pagehide',()=>source.stop(),{once:true});
 
-if(new URLSearchParams(location.search).has('case'))import('./usb-case.js').then(m=>m.setupCase()).catch(e=>{document.getElementById('case-name').textContent='Chưa liên kết hồ sơ · '+e.message;});
+if(['case','training'].some(key=>new URLSearchParams(location.search).has(key)))import('./usb-case.js').then(m=>m.setupCase()).catch(e=>{document.getElementById('case-name').textContent='Chưa liên kết hồ sơ · '+e.message;});

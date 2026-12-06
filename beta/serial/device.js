@@ -12,12 +12,9 @@ const port=serialConnection(serial,({connection,note})=>{
     format:'Đang chờ đúng định dạng Luc an: … kg | RAW: … | OFFSET: …',
     closing:'Đang đóng cổng…'
   }[connection]??'');
-  if(open && !$('workspace').hasAttribute('src')){
-    $('instructions').hidden=true;document.body.classList.add('connected');
-    $('workspace').hidden=false;$('workspace').src='setup.html';
-  }
 });
-window.fingerUsb=Object.freeze({wait:port.wait});
+window.fingerUsb=Object.freeze({wait:port.wait,showConnection(visible){$('port-tools').hidden=!visible;}});
+$('workspace').src='setup.html';
 if(serial && window.isSecureContext){
   $('connect').disabled=false;
   $('connect').onclick=()=>port.connect();

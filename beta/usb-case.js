@@ -2,6 +2,16 @@ import {api,element,handNames,fingerNames} from './api.js';
 import {position,activities,stamp} from './record-labels.js';
 export async function setupCase(){
   const query=new URLSearchParams(location.search),id=query.get('case');
+  if(query.has('training')){
+    const people=await api('/patients'),select=document.getElementById('training-patient');
+    for(const person of people)select.add(new Option(person.name,person.id));
+    select.value=id??'';document.getElementById('patient-choice').hidden=false;
+    select.onchange=()=>{
+      const next=new URLSearchParams({training:''});
+      if(select.value)next.set('case',select.value);
+      location.replace('/usb?'+next+location.hash);
+    };
+  }
   if(!id)return;
   const form=document.querySelector('#game-form'),section=document.querySelector('#usb-position');
   section.hidden=false;
